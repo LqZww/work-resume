@@ -626,7 +626,7 @@ strong { color: var(--c-ink); font-weight: 600; }
 /* ---------- 响应式 ---------- */
 
 /* 平板竖屏 / 小屏笔记本：两栏 → 单栏 */
-@media (max-width: 900px) {
+@media screen and (max-width: 900px) {
   .hero { padding: 36px 24px 0; }
   .hero__inner { flex-direction: column; gap: 24px; }
   .hero__right { text-align: left; width: 100%; }
@@ -644,7 +644,7 @@ strong { color: var(--c-ink); font-weight: 600; }
 }
 
 /* 手机端（大屏手机 ~ 普通手机） */
-@media (max-width: 600px) {
+@media screen and (max-width: 600px) {
   .hero { padding: 28px 20px 0; }
   .hero__left {
     flex-direction: column;
@@ -677,7 +677,7 @@ strong { color: var(--c-ink); font-weight: 600; }
 }
 
 /* 小屏手机（≤380px） */
-@media (max-width: 380px) {
+@media screen and (max-width: 380px) {
   .hero__name { font-size: 30px; }
   .hero__avatar { width: 84px; }
   .hero__tagline { font-size: 13px; }
@@ -717,16 +717,83 @@ strong { color: var(--c-ink); font-weight: 600; }
     transition: none !important;
   }
 
-  /* 分页保护：卡片 / 项目 / 时间轴条目不被截断 */
-  .card,
+  /* ---------- 分页修复 ----------
+     .layout 在屏幕上是 CSS Grid。Chrome 打印时无法拆分 Grid 容器
+     （也不拆分浮动元素），整块会被推到下一页，页面底部于是出现大片空白。
+     打印改用 flex 两栏：Chrome 可以跨页拆分 flex 容器，左右两列各自
+     连续续排，版式与网页端一致，同时不再出现整页空档。 */
+  .hero {
+    max-width: 268mm;
+    margin: 0 auto;
+  }
+  .layout {
+    max-width: 268mm;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 8mm;
+    padding: 0 0 4mm;
+  }
+  .sidebar {
+    float: none;
+    width: auto;
+    flex: 0 0 86mm;
+  }
+  .main-content {
+    margin-left: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .card {
+    break-inside: auto;
+    page-break-inside: auto;
+    margin-bottom: 5mm;
+  }
+  /* 项目与工作经历条目保持完整，标题不与其内容分离 */
   .project,
-  .timeline__item {
+  .timeline__item,
+  .project-more {
     break-inside: avoid;
     page-break-inside: avoid;
   }
-  h2, h3 {
+  .card__head,
+  h2,
+  h3 {
     break-after: avoid;
     page-break-after: avoid;
+  }
+
+  /* ---------- 打印版适度收紧间距 ----------
+     只压缩留白与行距，不改字号、配色与栏宽，视觉仍与网页端一致，
+     目的是一次少出几页、末页不只剩一小段内容。 */
+  .hero {
+    padding: 6mm 0 4mm;
+  }
+  .card {
+    margin-bottom: 3.5mm;
+  }
+  .card__head {
+    margin-bottom: 14px;
+    padding-bottom: 9px;
+  }
+  .project-list {
+    gap: 16px;
+  }
+  .project {
+    padding: 16px 20px;
+  }
+  .timeline__desc li,
+  .project__intro,
+  .project__resp li,
+  .project-more p {
+    line-height: 1.6;
+  }
+  .project__intro {
+    margin-bottom: 8px;
+  }
+  .timeline__item {
+    margin-bottom: 20px;
   }
 
   /* 悬停效果不打印 */
